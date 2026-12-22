@@ -31,7 +31,7 @@ export function Home() {
             </div>
           </div>
           <div className="hero-stage">
-            <Stage kind="frame" look={look} still="hero" label={`${chosen.name} square glasses`} sway hint="Drag to turn. Tap to fold." />
+            <Stage kind="frame" look={look} still="hero" label={`${chosen.name} ${shapeOf(START.shape).name.toLowerCase()} glasses`} sway hint="Drag to turn. Tap to fold." />
             <div className="finish" role="group" aria-label="Finish">
               {COLORS.map((c) => (
                 <button key={c.id} type="button" className="swatch" data-c={c.id} aria-pressed={color === c.id} aria-label={c.name} title={c.name} onClick={() => setColor(c.id)} />

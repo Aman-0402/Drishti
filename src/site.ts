@@ -13,14 +13,16 @@ export const DEVELOPER = { name: "Aman Raj", phone: "9852104967" };
 /* ---------- Frames ---------- */
 
 export type FaceId = "round" | "square" | "oval" | "heart";
-export type ShapeId = "round" | "square" | "aviator" | "cat" | "rect" | "rimless" | "hexagon" | "browline" | "wayfarer" | "butterfly" | "panto" | "smart";
-export type ColorId = "black" | "tortoise" | "crystal" | "navy" | "gold" | "silver";
+export type ShapeId = "pop" | "oval" | "round" | "square" | "aviator" | "cat" | "rect" | "rimless" | "hexagon" | "browline" | "wayfarer" | "butterfly" | "panto" | "smart";
+export type ColorId = "black" | "tortoise" | "crystal" | "navy" | "gold" | "silver" | "lilac" | "mint" | "sunset";
 export type SizeId = "s" | "m" | "l";
 export type Kind = "frame" | "shop" | "gear";
 
 export type Shape = { id: ShapeId; name: string; made: string; blurb: string; price: number; suits: FaceId[] };
 
 export const SHAPES: Shape[] = [
+  { id: "pop", name: "Bold round", made: "Thick see-through acetate", blurb: "Big, round and chunky, in colours you can see through. Made to be noticed.", price: 2800, suits: ["square", "heart", "oval"] },
+  { id: "oval", name: "Soft oval", made: "Slim acetate", blurb: "A small, wide oval. The nineties are back, and it weighs next to nothing.", price: 2300, suits: ["square", "heart", "round"] },
   { id: "round", name: "Round", made: "Thin metal", blurb: "A thin metal circle. Light on the nose, easy to forget you are wearing.", price: 2200, suits: ["square", "heart"] },
   { id: "square", name: "Square", made: "Acetate", blurb: "A bold acetate frame with a straight brow. The one people ask about.", price: 2600, suits: ["round", "oval"] },
   { id: "aviator", name: "Aviator", made: "Metal, double bridge", blurb: "Wide at the top, narrow at the cheek, with a double bridge.", price: 3200, suits: ["square", "heart", "oval"] },
@@ -44,6 +46,9 @@ export const COLORS: Color[] = [
   { id: "navy", name: "Navy", extra: 0, hex: "#1d2f60" },
   { id: "gold", name: "Soft gold", extra: 600, hex: "#c9a24b" },
   { id: "silver", name: "Silver", extra: 300, hex: "#c9d1d8" },
+  { id: "lilac", name: "Lilac glass", extra: 200, hex: "#b9a2f0" },
+  { id: "mint", name: "Mint glass", extra: 200, hex: "#8fe0c0" },
+  { id: "sunset", name: "Sunset glass", extra: 200, hex: "#ff9a7a" },
 ];
 
 export const SIZES: { id: SizeId; name: string; note: string }[] = [
@@ -126,7 +131,7 @@ export const TEST_STEPS = [
 
 export const STEPS = [
   { title: "Test your eyes", text: "Thirty minutes with an optometrist. Free when you buy a pair." },
-  { title: "Choose a frame", text: "Try twelve shapes on the screen, then on your face." },
+  { title: "Choose a frame", text: "Try fourteen shapes on the screen, then on your face." },
   { title: "We cut the lenses", text: "Made to your prescription and fitted to the frame." },
   { title: "Collect and adjust", text: "We fit it to your nose and ears. Come back to tighten it for free." },
 ];
@@ -153,7 +158,7 @@ export type GearId = "ski" | "safety" | "swim" | "shield" | "contact";
 export type Hue = { id: string; name: string; hex: string; price?: number; note?: string };
 
 export const GROUPS: { id: GroupId; name: string; note: string }[] = [
-  { id: "glasses", name: "Glasses", note: "Eleven shapes, for every day" },
+  { id: "glasses", name: "Glasses", note: "Thirteen shapes, for every day" },
   { id: "sun", name: "Sunglasses", note: "Dark lenses, with or without your power" },
   { id: "smart", name: "Smart glasses", note: "A camera, speakers and a microphone in the frame" },
   { id: "goggles", name: "Goggles", note: "For snow, water and workshops" },
@@ -246,7 +251,7 @@ const sunFrame = (shape: ShapeId, color: ColorId, tint: "grey" | "brown" | "gree
 };
 
 const FRAME_FINISH: Record<ShapeId, ColorId> = {
-  round: "gold", square: "tortoise", aviator: "black", cat: "navy", rect: "black", rimless: "gold",
+  pop: "lilac", oval: "mint", round: "gold", square: "tortoise", aviator: "black", cat: "navy", rect: "black", rimless: "gold",
   hexagon: "silver", browline: "tortoise", wayfarer: "black", butterfly: "tortoise", panto: "crystal", smart: "navy",
 };
 

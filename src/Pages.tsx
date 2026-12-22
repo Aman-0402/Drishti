@@ -5,7 +5,7 @@ import { Stage } from "./Stage";
 
 const DOES = [
   { Icon: Eye, title: "Eye tests", text: "Thirty minutes for adults, and a picture game for children from three." },
-  { Icon: Glasses, title: "Frames", text: "Eleven shapes in six finishes, from a thin wire to bold acetate, and smart glasses." },
+  { Icon: Glasses, title: "Frames", text: "Thirteen shapes in nine finishes, from a thin wire to bold see-through acetate, and smart glasses." },
   { Icon: Snowflake, title: "Goggles", text: "Ski, safety and swim goggles, and sport sunglasses. With your power if you need it." },
   { Icon: ScanEye, title: "Lenses", text: "Single vision, progressive, sun and screen lenses, and contact lenses after a trial." },
   { Icon: Wrench, title: "Fitting and repair", text: "Free adjustments and new nose pads for pairs bought here." },

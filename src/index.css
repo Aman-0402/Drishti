@@ -78,6 +78,9 @@ button:disabled { cursor: default; opacity: 0.45; }
 .swatch[data-c="black"] { background: radial-gradient(circle at 32% 28%, #4a5058, #14171c 60%); }
 .swatch[data-c="tortoise"] { background: radial-gradient(circle at 28% 30%, #e0902f 0 14%, transparent 15%), radial-gradient(circle at 70% 62%, #2b1407 0 20%, transparent 21%), radial-gradient(circle at 58% 24%, #c7761f 0 16%, transparent 17%), #7a4217; }
 .swatch[data-c="crystal"] { background: linear-gradient(135deg, #f4fbfd, #bfdde6); }
+.swatch[data-c="lilac"] { background: linear-gradient(135deg, #e5dbff, #b79cff 50%, #8466e0); }
+.swatch[data-c="mint"] { background: linear-gradient(135deg, #d9fbef, #7fe3c4 50%, #3fb690); }
+.swatch[data-c="sunset"] { background: linear-gradient(135deg, #ffe0d4, #ff8f73 50%, #e8603f); }
 .swatch[data-c="navy"] { background: radial-gradient(circle at 32% 28%, #3f5ea8, #1d2f60 62%); }
 .swatch[data-c="gold"] { background: linear-gradient(135deg, #f4dc9b, #c9a24b 45%, #8e6c25); }
 .swatch[data-c="silver"] { background: linear-gradient(135deg, #ffffff, #c9d1d8 45%, #8b959e); }

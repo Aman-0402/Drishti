@@ -1,4 +1,4 @@
-// A pair of glasses built from curves: six shapes, six finishes, any lens tint. Units are centimetres.
+// A pair of glasses built from curves: fourteen shapes, nine finishes, any lens tint. Units are centimetres.
 // The front faces +z and the temples reach back along -z.
 import * as THREE from "three";
 import type { ColorId, GearId, ShapeId, SizeId } from "../site";
@@ -63,6 +63,10 @@ type Def = {
 };
 
 const DEFS: Record<ShapeId, Def> = {
+  // The round of the moment: big, chunky and a little wider than tall.
+  pop: { outline: () => sup(2.12, 2.85, 2.62), build: "acetate", rim: 0.5, bridge: 1.1, bridgeY: 0.7, hingeY: 0.95, depth: 0.62, thick: (p) => 0.44 + 0.1 * Math.abs(p.y / 2.62) },
+  // A small slim oval, tilted a touch up at the outer corner.
+  oval: { outline: () => sup(2, 2.9, 2.0).map((p) => V(p.x, p.y + 0.18 * smooth(-2.9, 2.9, p.x))), build: "acetate", rim: 0.2, bridge: 1.3, bridgeY: 0.5, hingeY: 0.75, depth: 0.4, thick: () => 0.2 },
   round: { outline: () => sup(2, 2.5, 2.5), build: "metal", rim: 0.075, bridge: 1.5, bridgeY: 0.55, hingeY: 0.9 },
   square: {
     outline: () => sup(3.0, 2.85, 2.2).map((p) => V(p.x * (1 + (0.07 * p.y) / 2.2), p.y)),
@@ -185,10 +189,16 @@ function tortoiseTexture(kit: Kit) {
 export function makeMats(kit: Kit) {
   const gloss = (color: string, extra: THREE.MeshPhysicalMaterialParameters = {}) =>
     kit.own(new THREE.MeshPhysicalMaterial({ color, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.06, ...extra }));
+  // The see-through candy colours: thick acetate you can look through, with a gloss on top.
+  const glass = (color: string, extra: THREE.MeshPhysicalMaterialParameters = {}) =>
+    kit.own(new THREE.MeshPhysicalMaterial({ color, transparent: true, opacity: 0.74, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.5, ...extra }));
   const metal = (color: string, roughness: number) => kit.own(new THREE.MeshPhysicalMaterial({ color, metalness: 1, roughness }));
   const body: Record<ColorId, THREE.Material> = {
     black: gloss("#15181d", { roughness: 0.26 }),
     tortoise: gloss("#ffffff", { map: tortoiseTexture(kit), roughness: 0.32 }),
+    lilac: glass("#b79cff", { iridescence: 0.7, iridescenceIOR: 1.35 }),
+    mint: glass("#7fe3c4"),
+    sunset: glass("#ff8f73", { iridescence: 0.5, iridescenceIOR: 1.3 }),
     crystal: gloss("#d6ecf2", { transparent: true, opacity: 0.6, roughness: 0.1 }),
     navy: gloss("#1f3468", { roughness: 0.28 }),
     gold: metal("#d4ae5a", 0.2),
@@ -200,6 +210,9 @@ export function makeMats(kit: Kit) {
     tortoise: gloss("#4a2410", { roughness: 0.38 }),
     crystal: gloss("#9ec3cf", { transparent: true, opacity: 0.8, roughness: 0.15 }),
     navy: body.navy,
+    lilac: glass("#8466e0", { opacity: 0.9 }),
+    mint: glass("#3fb690", { opacity: 0.9 }),
+    sunset: glass("#e8603f", { opacity: 0.9 }),
     gold: dark,
     silver: dark,
   };

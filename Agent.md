@@ -30,13 +30,14 @@ Sample opticians' website, one of the portfolio demos. React, TypeScript, Vite 8
 | `src/home3d/start.ts` | The start look, apart from `build.ts` so the page does not load three.js to read it |
 | `src/home3d/stills.ts` | Dev only: the pictures in `public/photos/` (shapes, sunglasses, gear, shop) |
 | `src/Stage.tsx` | A model in a frame: a picture first, live 3D on wide screens, "Turn it in 3D" on phones, and live as soon as the pair is changed |
-| `src/Home.tsx`, `Frames.tsx` (builder), `Lenses.tsx`, `EyeTest.tsx`, `Collection.tsx` (22 pieces in five groups, each opening in a dialog with live 3D), `Pages.tsx` (About), `Widgets.tsx` (face finder, focus demo), `Calendar.tsx` | The pages |
+| `src/Home.tsx`, `Frames.tsx` (builder), `Lenses.tsx`, `EyeTest.tsx`, `Collection.tsx` (24 pieces in five groups, each opening in a dialog with live 3D), `Pages.tsx` (About), `Widgets.tsx` (face finder, focus demo), `Calendar.tsx` | The pages |
 | `src/Intro.tsx` | The loading page, once per visit: an eye chart that sharpens line by line (the reader goes 20/200 to 20/20) while fonts and the hero picture load, then the name, then an iris opens. Text and CSS only, no download. `?intro` replays it |
 
 Each page is its own HTML file (`data-page` picks what to show). After changing how a model looks, redraw the pictures (`shoot()` in `stills.ts`, run from the dev server) .
 
 ## Progress
 
+- 2026-12-23: a younger look. The home pair is now a see-through lilac "Bold round" instead of the dark tortoiseshell square, which read as an old person's frame. Two new shapes (Bold round, Soft oval) and three see-through candy finishes (Lilac glass, Mint glass, Sunset glass, with a pearly sheen on lilac and sunset) in `glasses.ts` and `site.ts`; stills for the hero, `shape-pop` and `shape-oval` redrawn with `shoot()`. Fourteen shapes, nine finishes, 24 collection pieces.
 - 2026-12-23: upgrade. The 3D stage now has a toolbar (turn left and right, turn by itself, closer, back, reset; the first two are hidden under 384px, where dragging does it) and a softer studio backdrop (`view.ts` exposes `nudge`, `auto`, `zoom`, `reset`). Home gained a 20 second eye rest timer (`BreakTimer`) and a how-often-to-test guide by age (`AGES`); About gained two made-up team badges (`TEAM`, drawn, no photos). Bigger base type (1.125rem), a taller facts band and a footer with address and phone. The eye-chart loading page (`Intro.tsx`) is unchanged on purpose.
 - 2026-12-22: `recover.ts` (a build plugin) adds `recover.js` to every page: if a script or stylesheet of the site 404s after a deploy (old cached HTML), the page reloads once by itself instead of staying blank.
 - 2026-12-22: first version: opening film, home, builder with live price, prescription reader, eye test booking, gallery, about.

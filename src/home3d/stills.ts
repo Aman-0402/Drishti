@@ -7,7 +7,7 @@ import { makeStudio } from "./studio";
 
 /** One colour for each shape's picture, so the gallery shows the range. */
 const FINISH: Record<ShapeId, ColorId> = {
-  round: "gold", square: "tortoise", aviator: "black", cat: "navy", rect: "black", rimless: "gold",
+  pop: "lilac", oval: "mint", round: "gold", square: "tortoise", aviator: "black", cat: "navy", rect: "black", rimless: "gold",
   hexagon: "silver", browline: "tortoise", wayfarer: "black", butterfly: "tortoise", panto: "crystal", smart: "navy",
 };
 
