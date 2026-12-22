@@ -1,0 +1,120 @@
+import { useMemo, useState } from "react";
+import { ArrowRight, CalendarCheck, Glasses, MapPin } from "lucide-react";
+import { START } from "./home3d/build";
+import { href } from "./nav";
+import { photo, shapeOf } from "./shared";
+import { COLORS, PLACE, PROMISES, SHAPES, STEPS, type ColorId, type FaceId } from "./site";
+import { rupees } from "./logic.js";
+import { Stage } from "./Stage";
+import { FaceFinder, FocusDemo } from "./Widgets";
+
+export function Home() {
+  const [color, setColor] = useState<ColorId>(START.color);
+  const [face, setFace] = useState<FaceId | "">("");
+  const look = useMemo(() => ({ ...START, color }), [color]);
+  const chosen = COLORS.find((c) => c.id === color)!;
+
+  return (
+    <>
+      <section className="hero">
+        <div className="wrap hero-grid">
+          <div className="hero-copy">
+            <h1><span className="focus-in">See the world sharp.</span></h1>
+            <p className="lead">Eye tests, frames and lenses in one small shop in Vadodara. Try a pair on the screen, see the price as you build it, and book thirty minutes with an optometrist.</p>
+            <div className="actions">
+              <a className="btn main" href={href("eye-test/")}><CalendarCheck size={18} aria-hidden />Book an eye test</a>
+              <a className="btn" href={href("frames/")}><Glasses size={18} aria-hidden />Build your pair</a>
+            </div>
+          </div>
+          <div className="hero-stage">
+            <Stage kind="frame" look={look} still="hero" label={`${chosen.name} square glasses`} sway hint="Drag to turn. Tap to fold." />
+            <div className="finish" role="group" aria-label="Finish">
+              {COLORS.map((c) => (
+                <button key={c.id} type="button" className="swatch" data-c={c.id} aria-pressed={color === c.id} aria-label={c.name} title={c.name} onClick={() => setColor(c.id)} />
+              ))}
+              <span aria-live="polite">{chosen.name}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="promises" aria-label="What to expect">
+        <ul className="wrap">
+          {PROMISES.map((p) => <li key={p.title}><b>{p.title}</b><span>{p.text}</span></li>)}
+        </ul>
+      </section>
+
+      <section className="section">
+        <div className="wrap">
+          <h2>Six shapes, drawn in 3D</h2>
+          <p className="lead">Each one is a real frame we stock. Open it in the builder to turn it, change the finish and add lenses.</p>
+          <ul className="shapes">
+            {SHAPES.map((s) => (
+              <li key={s.id}>
+                <a href={`${href("frames/")}?s=${s.id}`}>
+                  <img src={photo(`shape-${s.id}`)} alt={`${s.name} frame`} width={900} height={700} loading="lazy" />
+                  <span><b>{s.name}</b><small>{s.made}</small><em>from {rupees(s.price)}</em></span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="section tint">
+        <div className="wrap split">
+          <div>
+            <h2>Which suits your face?</h2>
+            <p className="lead">Choose the shape nearest to yours and we show the frames that tend to work. Then see them on the screen.</p>
+          </div>
+          <FaceFinder face={face} onFace={setFace} />
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="wrap split">
+          <div>
+            <h2>Sharp, or soft?</h2>
+            <p className="lead">Short sight turns far things soft. Slide to the strength of a lens, then put the glasses on. A real prescription comes from an eye test, and the Lenses page reads it for you.</p>
+            <a className="textlink" href={href("lenses/")}>Read a prescription<ArrowRight size={18} aria-hidden /></a>
+          </div>
+          <FocusDemo />
+        </div>
+      </section>
+
+      <section className="section tint">
+        <div className="wrap">
+          <h2>From test to your hands</h2>
+          <ol className="steps">
+            {STEPS.map((s) => <li key={s.title}><h3>{s.title}</h3><p>{s.text}</p></li>)}
+          </ol>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="wrap split">
+          <div className="shopcard">
+            <img src={photo("shop")} alt="The shop in 3D: a wall of frames, the test chair and chart, and the counter" width={1000} height={800} loading="lazy" />
+          </div>
+          <div>
+            <h2>A small shop, with a test chair</h2>
+            <p className="lead">A wall of frames, a chair for the test and a counter where we fit and adjust. Walk in, or book a time.</p>
+            <ul className="where">
+              <li><MapPin size={20} aria-hidden /><span>{PLACE.address}</span></li>
+              <li><CalendarCheck size={20} aria-hidden /><span>{PLACE.hours}</span></li>
+            </ul>
+            <a className="textlink" href={href("about/")}>See the shop in 3D<ArrowRight size={18} aria-hidden /></a>
+          </div>
+        </div>
+      </section>
+
+      <section className="band">
+        <div className="wrap">
+          <h2>Thirty minutes for your eyes.</h2>
+          <p>Free when you buy a pair, ₹300 when you do not.</p>
+          <a className="btn main" href={href("eye-test/")}><CalendarCheck size={18} aria-hidden />Book an eye test</a>
+        </div>
+      </section>
+    </>
+  );
+}
