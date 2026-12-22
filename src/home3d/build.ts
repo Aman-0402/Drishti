@@ -2,8 +2,10 @@
 import * as THREE from "three";
 import type { Kind } from "../site";
 import { buildFrame } from "./frame";
+import { buildGear } from "./gear";
 import type { Look } from "./glasses";
 import { buildShop } from "./shop";
+import { START } from "./start";
 
 export type { Look };
 
@@ -23,13 +25,11 @@ export type Model = {
   update: (time: number, look: Look) => void;
   /** A tap on the picture: returns true when it did something. */
   poke?: (ray: THREE.Raycaster, time: number) => boolean;
-  /** Film only: draws the model at second `t` of the opening film. */
-  film?: (t: number) => void;
   dispose: () => void;
 };
 
-export const START: Look = { shape: "square", color: "tortoise", size: "m", tint: "clear" };
+export { START };
 
 export function buildModel(kind: Kind, look: Look = START): Model {
-  return kind === "shop" ? buildShop() : buildFrame(look);
+  return kind === "shop" ? buildShop() : kind === "gear" ? buildGear(look) : buildFrame(look);
 }

@@ -23,21 +23,22 @@ Sample opticians' website, one of the portfolio demos. React, TypeScript, Vite 8
 | `src/site.ts` | All content: shapes, finishes, sizes, lens types, index, coatings, face shapes, the eye test, FAQ |
 | `src/logic.js` | Prescription reading (strongest meridian, lens index, rough lens thickness), the pair price, ready day (Sundays skipped), shareable address, the sample diary, WhatsApp messages (tests in `test/`) |
 | `src/home3d/glasses.ts` | A pair built from curves: `DEFS` holds each shape's outline, rim and bridge; `makePair` builds it, `dress` changes the finish |
-| `src/home3d/frame.ts` | The pair as a model: shape, finish and tint changes, folding on tap, and `film(t)` for the opening film |
+| `src/home3d/frame.ts` | The pair as a model: shape, finish and tint changes, folding on tap |
 | `src/home3d/shop.ts` | The shop as a cut-away room |
 | `src/home3d/studio.ts`, `view.ts` | Renderer and lights; one model on screen with drag to turn and tap (draws only while something moves and it is on screen) |
-| `src/home3d/stills.ts`, `film.ts` | Dev only: the pictures in `public/photos/` and the opening film |
+| `src/home3d/gear.ts` | Everything that is not a pair of glasses: ski and safety goggles, swim goggles, sport shield, the contact lens pack. `WAYS` holds each colourway; `visorPoint` bends a rounded rectangle round a cylinder for the lenses |
+| `src/home3d/start.ts` | The start look, apart from `build.ts` so the page does not load three.js to read it |
+| `src/home3d/stills.ts` | Dev only: the pictures in `public/photos/` (shapes, sunglasses, gear, shop) |
 | `src/Stage.tsx` | A model in a frame: a picture first, live 3D on wide screens, "Turn it in 3D" on phones, and live as soon as the pair is changed |
-| `src/Home.tsx`, `Frames.tsx` (builder), `Lenses.tsx`, `EyeTest.tsx`, `Pages.tsx` (Gallery, About), `Widgets.tsx` (face finder, focus demo), `Calendar.tsx` | The pages |
-| `src/Intro.tsx` | Plays the film once per visit; the name sharpens with the film's clock; drawn lenses stand in if it cannot play; `?intro` replays it |
+| `src/Home.tsx`, `Frames.tsx` (builder), `Lenses.tsx`, `EyeTest.tsx`, `Collection.tsx` (22 pieces in five groups, each opening in a dialog with live 3D), `Pages.tsx` (About), `Widgets.tsx` (face finder, focus demo), `Calendar.tsx` | The pages |
+| `src/Intro.tsx` | The loading page, once per visit: an eye chart that sharpens line by line (the reader goes 20/200 to 20/20) while fonts and the hero picture load, then the name, then an iris opens. Text and CSS only, no download. `?intro` replays it |
 
-Each page is its own HTML file (`data-page` picks what to show). After changing how a model looks, redraw the pictures (`shoot()` in `stills.ts`, run from the dev server) and the film.
-
-To remake the film: in the dev server call `const f = await mountFilm(960, 1.5)` from `src/home3d/film.ts`, save `f.frame(i / 30)` for each frame up to `LENGTH`, then encode with ffmpeg as H.264 (`-vf scale=960:720 -crf 28 -x264-params aq-mode=3:aq-strength=1.2 -pix_fmt yuv420p -movflags +faststart -an`, BT.709). Its last frame is the pair on the home page.
+Each page is its own HTML file (`data-page` picks what to show). After changing how a model looks, redraw the pictures (`shoot()` in `stills.ts`, run from the dev server) .
 
 ## Progress
 
 - 2026-12-22: first version: opening film, home, builder with live price, prescription reader, eye test booking, gallery, about.
+- 2026-12-22: collection page (22 pieces), six new frame shapes (hexagon, browline, wayfarer, butterfly, panto, smart), sport shield sunglasses, ski, safety and swim goggles, contact lenses; the opening film is replaced by an eye-chart loading page; three.js no longer loads with the page (main script 523 KB to 292 KB).
 
 ## Still to do
 

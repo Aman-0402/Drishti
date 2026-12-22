@@ -1,12 +1,16 @@
 import { useMemo, useState } from "react";
 import { ArrowRight, CalendarCheck, Glasses, MapPin } from "lucide-react";
-import { START } from "./home3d/build";
+import { START } from "./home3d/start";
 import { href } from "./nav";
 import { photo, shapeOf } from "./shared";
-import { COLORS, PLACE, PROMISES, SHAPES, STEPS, type ColorId, type FaceId } from "./site";
+import { COLLECTION, COLORS, GROUPS, PLACE, PROMISES, STEPS, type ColorId, type FaceId, type GroupId } from "./site";
 import { rupees } from "./logic.js";
 import { Stage } from "./Stage";
 import { FaceFinder, FocusDemo } from "./Widgets";
+
+/** The picture that stands for each kind of thing. */
+const TILE: Record<GroupId, string> = { glasses: "shape-hexagon", sun: "sun-aviator", smart: "shape-smart", goggles: "gear-ski", contact: "gear-contact" };
+const NEW = ["hexagon", "browline", "smart"].map((id) => COLLECTION.find((i) => i.id === id)!);
 
 export function Home() {
   const [color, setColor] = useState<ColorId>(START.color);
@@ -46,14 +50,14 @@ export function Home() {
 
       <section className="section">
         <div className="wrap">
-          <h2>Six shapes, drawn in 3D</h2>
-          <p className="lead">Each one is a real frame we stock. Open it in the builder to turn it, change the finish and add lenses.</p>
-          <ul className="shapes">
-            {SHAPES.map((s) => (
-              <li key={s.id}>
-                <a href={`${href("frames/")}?s=${s.id}`}>
-                  <img src={photo(`shape-${s.id}`)} alt={`${s.name} frame`} width={900} height={700} loading="lazy" />
-                  <span><b>{s.name}</b><small>{s.made}</small><em>from {rupees(s.price)}</em></span>
+          <h2>More than glasses</h2>
+          <p className="lead">Everyday frames, sunglasses, smart glasses, goggles for snow and water, and contact lenses. Each one is a 3D model you can turn.</p>
+          <ul className="groups-grid">
+            {GROUPS.map((g) => (
+              <li key={g.id}>
+                <a href={`${href("collection/")}?g=${g.id}`}>
+                  <img src={photo(TILE[g.id])} alt="" width={900} height={700} loading="lazy" />
+                  <span><b>{g.name}</b><small>{g.note}</small></span>
                 </a>
               </li>
             ))}
@@ -62,6 +66,24 @@ export function Home() {
       </section>
 
       <section className="section tint">
+        <div className="wrap">
+          <h2>New this season</h2>
+          <p className="lead">Fine-wire hexagons, a browline with a bold brow, and a frame with a camera in it. Tap one to turn it and choose a finish.</p>
+          <ul className="shapes">
+            {NEW.map((s) => (
+              <li key={s.id}>
+                <a href={`${href("collection/")}?i=${s.id}`}>
+                  <img src={photo(s.still)} alt={`${s.name}, ${s.made.toLowerCase()}`} width={900} height={700} loading="lazy" />
+                  <span><b>{s.name}</b><small>{s.made}</small><em>from {rupees(s.price)}</em></span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p><a className="textlink" href={href("collection/")}>See the whole collection<ArrowRight size={18} aria-hidden /></a></p>
+        </div>
+      </section>
+
+      <section className="section">
         <div className="wrap split">
           <div>
             <h2>Which suits your face?</h2>

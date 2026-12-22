@@ -1,15 +1,10 @@
-// The pair of glasses on its own: any shape, finish and tint, folding when tapped, and the opening film.
+// The pair of glasses on its own: any shape, finish and tint, folding when tapped.
 import * as THREE from "three";
 import type { Model } from "./build";
 import { dress, makeMats, makePair, TINTS, type Look, type Pair } from "./glasses";
 import { makeKit } from "./kit";
 
 const clamp = THREE.MathUtils.clamp;
-const lerp = THREE.MathUtils.lerp;
-const span = (t: number, from: number, to: number) => clamp((t - from) / (to - from), 0, 1);
-const easeOut = (k: number) => 1 - (1 - k) ** 3;
-const easeInOut = (k: number) => (k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2);
-const back = (k: number) => 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2;
 
 export function buildFrame(start: Look): Model {
   const kit = makeKit();
@@ -25,24 +20,6 @@ export function buildFrame(start: Look): Model {
   floor.receiveShadow = true;
   group.add(floor);
 
-  // A bright streak that crosses the lenses at the end of the film.
-  const glintTex = kit.canvasTex(128, 16, (g, w, h) => {
-    const grad = g.createLinearGradient(0, 0, w, 0);
-    grad.addColorStop(0, "rgba(255,255,255,0)");
-    grad.addColorStop(0.5, "rgba(255,255,255,1)");
-    grad.addColorStop(1, "rgba(255,255,255,0)");
-    g.fillStyle = grad;
-    g.fillRect(0, 0, w, h);
-  });
-  const glint = new THREE.Mesh(
-    kit.geo(new THREE.PlaneGeometry(1.6, 7)),
-    kit.own(new THREE.MeshBasicMaterial({ map: glintTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 })),
-  );
-  glint.rotation.z = 0.35;
-  glint.position.z = 0.7;
-  glint.renderOrder = 5;
-  float.add(glint);
-
   let pair: Pair | null = null;
   let key = "";
   let color = start.color;
@@ -51,7 +28,6 @@ export function buildFrame(start: Look): Model {
   let fold = 0;
   let foldTo = 0;
   let moving = false;
-  let intro = 1; // 1 = film mode off
   const tint = { color: new THREE.Color(), sheen: new THREE.Color(), opacity: 0, sheenOpacity: 0 };
   const goal = { color: new THREE.Color(), sheen: new THREE.Color(), opacity: 0, sheenOpacity: 0 };
   let tintSet = false;
@@ -126,7 +102,7 @@ export function buildFrame(start: Look): Model {
         tint.opacity += (goal.opacity - tint.opacity) * k;
         tint.sheenOpacity += (goal.sheenOpacity - tint.sheenOpacity) * k;
       }
-      if (intro === 1) applyTint();
+      applyTint();
 
       fold = snap ? foldTo : fold + (foldTo - fold) * (1 - 0.0004 ** dt);
       if (Math.abs(fold - foldTo) < 0.002) fold = foldTo;
@@ -151,47 +127,10 @@ export function buildFrame(start: Look): Model {
       moving = true;
       return true;
     },
-    film(t) {
-      intro = 0;
-      if (!pair) build(start);
-      const p = pair!;
-      fold = foldTo = 0;
-      pose();
-      const slideL = easeOut(span(t, 0.3, 1.7));
-      const slideR = easeOut(span(t, 0.5, 1.9));
-      p.frontL.position.x = lerp(-17, -p.cx, slideL);
-      p.frontR.position.x = lerp(17 + p.cx, p.cx, slideR);
-      p.frontL.rotation.z = lerp(0.5, 0, slideL);
-      p.frontR.rotation.z = lerp(-0.5, 0, slideR);
-      const drop = back(span(t, 1.5, 2.3));
-      p.bridge.position.y = lerp(7, 0, drop);
-      p.bridge.visible = t > 1.5;
-      const fa = easeInOut(span(t, 2.2, 3.1));
-      const fb = easeInOut(span(t, 2.4, 3.3));
-      p.templeR.rotation.y = 1.5 * (1 - fa);
-      p.templeL.rotation.y = -1.5 * (1 - fb);
-      p.templeL.position.z = p.templeZ - 0.36 * (1 - fb);
-      p.templeR.visible = t > 2.1;
-      p.templeL.visible = t > 2.3;
-
-      // The lenses fill with colour, then a streak of light crosses them.
-      const fill = easeOut(span(t, 2.7, 3.5));
-      applyTint();
-      mats.lens.opacity = tint.opacity * fill;
-      mats.sheen.opacity = tint.sheenOpacity * fill;
-      const g = span(t, 3.6, 4.5);
-      glint.position.x = lerp(-9, 9, easeInOut(g));
-      (glint.material as THREE.MeshBasicMaterial).opacity = Math.sin(g * Math.PI) * 0.85;
-
-      float.rotation.y = lerp(-0.7, 0, easeOut(span(t, 0.2, 4.6)));
-      float.position.y = Math.sin(t * 2.2) * 0.12 * (1 - span(t, 3.8, 4.6));
-      float.scale.setScalar(1);
-    },
     dispose() {
       pair?.dispose();
       kit.dispose();
     },
   };
-  void easeInOut;
   return model;
 }

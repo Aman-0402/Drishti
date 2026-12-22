@@ -13,10 +13,10 @@ export const DEVELOPER = { name: "Aman Raj", phone: "9852104967" };
 /* ---------- Frames ---------- */
 
 export type FaceId = "round" | "square" | "oval" | "heart";
-export type ShapeId = "round" | "square" | "aviator" | "cat" | "rect" | "rimless";
+export type ShapeId = "round" | "square" | "aviator" | "cat" | "rect" | "rimless" | "hexagon" | "browline" | "wayfarer" | "butterfly" | "panto" | "smart";
 export type ColorId = "black" | "tortoise" | "crystal" | "navy" | "gold" | "silver";
 export type SizeId = "s" | "m" | "l";
-export type Kind = "frame" | "shop";
+export type Kind = "frame" | "shop" | "gear";
 
 export type Shape = { id: ShapeId; name: string; made: string; blurb: string; price: number; suits: FaceId[] };
 
@@ -27,6 +27,12 @@ export const SHAPES: Shape[] = [
   { id: "cat", name: "Cat-eye", made: "Acetate", blurb: "The outer corners sweep up. It lifts a soft face and brightens a tired one.", price: 2800, suits: ["round", "oval", "square"] },
   { id: "rect", name: "Slim rectangle", made: "Slim acetate", blurb: "A shallow, wide frame. Quiet at work and sharp in a meeting.", price: 2000, suits: ["round", "oval"] },
   { id: "rimless", name: "Rimless", made: "Lenses and hardware only", blurb: "No rim at all, so it weighs next to nothing. Needs a careful fit.", price: 3600, suits: ["square", "heart", "oval"] },
+  { id: "hexagon", name: "Hexagon", made: "Thin metal", blurb: "Six soft corners in a fine wire. The shape of the year, and kind to round faces.", price: 2900, suits: ["round", "oval", "heart"] },
+  { id: "browline", name: "Browline", made: "Acetate brow, metal wire", blurb: "A bold brow with a thin wire below. A classic that suits a serious face and a smiling one.", price: 3000, suits: ["round", "oval", "heart"] },
+  { id: "wayfarer", name: "Wayfarer", made: "Acetate", blurb: "Wider at the top, narrower below. Easy to wear, hard to get wrong.", price: 2700, suits: ["round", "oval", "heart"] },
+  { id: "butterfly", name: "Butterfly", made: "Light acetate", blurb: "Large and swept up at the outer corners. Makes a statement without weighing much.", price: 3100, suits: ["square", "oval", "heart"] },
+  { id: "panto", name: "Panto", made: "Slim acetate", blurb: "Round below, flat on top. Looks like a thoughtful person at a desk.", price: 2500, suits: ["square", "oval"] },
+  { id: "smart", name: "Smart", made: "Acetate with a camera and speakers", blurb: "A plain frame with a camera, speakers and a microphone in the arms. Takes your power like any other pair.", price: 12900, suits: ["round", "oval", "square"] },
 ];
 
 export type Color = { id: ColorId; name: string; extra: number; hex: string };
@@ -120,7 +126,7 @@ export const TEST_STEPS = [
 
 export const STEPS = [
   { title: "Test your eyes", text: "Thirty minutes with an optometrist. Free when you buy a pair." },
-  { title: "Choose a frame", text: "Try six shapes on the screen, then on your face." },
+  { title: "Choose a frame", text: "Try twelve shapes on the screen, then on your face." },
   { title: "We cut the lenses", text: "Made to your prescription and fitted to the frame." },
   { title: "Collect and adjust", text: "We fit it to your nose and ears. Come back to tighten it for free." },
 ];
@@ -138,4 +144,132 @@ export const FAQ = [
   { q: "What if I cannot get used to progressives?", a: "Most people settle in within two weeks. If not, we remake them once at no charge." },
   { q: "Do you test children?", a: "Yes, from age three. Bring a toy or a book. The test is a game of pictures." },
   { q: "What if the frame does not suit me when it arrives?", a: "Try every frame in the shop first. If you still change your mind, we exchange the frame within seven days." },
+];
+
+/* ---------- The collection ---------- */
+
+export type GroupId = "glasses" | "sun" | "smart" | "goggles" | "contact";
+export type GearId = "ski" | "safety" | "swim" | "shield" | "contact";
+export type Hue = { id: string; name: string; hex: string; price?: number; note?: string };
+
+export const GROUPS: { id: GroupId; name: string; note: string }[] = [
+  { id: "glasses", name: "Glasses", note: "Eleven shapes, for every day" },
+  { id: "sun", name: "Sunglasses", note: "Dark lenses, with or without your power" },
+  { id: "smart", name: "Smart glasses", note: "A camera, speakers and a microphone in the frame" },
+  { id: "goggles", name: "Goggles", note: "For snow, water and workshops" },
+  { id: "contact", name: "Contact lenses", note: "Clear and coloured, fitted after a trial" },
+];
+
+export type Item = {
+  id: string;
+  group: GroupId;
+  name: string;
+  made: string;
+  blurb: string;
+  price: number;
+  /** The picture in public/photos. */
+  still: string;
+  /** What the 3D model shows: a frame (shape, finish, tint) or a piece of gear. */
+  frame?: { shape: ShapeId; color: ColorId; tint: "clear" | "grey" | "brown" | "green" };
+  gear?: GearId;
+  hues?: Hue[];
+  /** What the customer needs to know before ordering. */
+  note: string;
+};
+
+export const GEAR: Record<GearId, { name: string; made: string; blurb: string; price: number; hues: Hue[]; note: string; group: GroupId }> = {
+  ski: {
+    name: "Ski goggles", group: "goggles", made: "Wide foam seal, mirrored lens",
+    blurb: "A big curved lens for a wide view, with a foam edge that keeps the wind out and room for a pair of glasses underneath.",
+    price: 3400, note: "Fits over most glasses. Mirror lenses cut glare on snow.",
+    hues: [
+      { id: "night", name: "Night, silver mirror", hex: "#1a1d22" },
+      { id: "glacier", name: "Glacier, rose lens", hex: "#eef2f5" },
+      { id: "signal", name: "Signal red, gold mirror", hex: "#c8321f" },
+      { id: "deep", name: "Deep blue, blue mirror", hex: "#1d3466" },
+    ],
+  },
+  safety: {
+    name: "Safety goggles", group: "goggles", made: "Clear wrap lens, vented",
+    blurb: "A clear wrap-around lens with vents along the brow, for the workshop, the lab and the garden.",
+    price: 900, note: "Fits over glasses. Anti-fog coated inside.",
+    hues: [
+      { id: "clear", name: "Clear lens", hex: "#e5f4f8" },
+      { id: "amber", name: "Amber, for low light", hex: "#f0a53a" },
+      { id: "smoke", name: "Smoke, for sun", hex: "#3a4048" },
+    ],
+  },
+  swim: {
+    name: "Swim goggles", group: "goggles", made: "Soft silicone seal, anti-fog",
+    blurb: "Two soft cups, an anti-fog lens and a strap that does not pull the hair. Power lenses can be fitted in the cups.",
+    price: 1200, note: "With your power, add ₹1,800 for the pair. Ready in six days.",
+    hues: [
+      { id: "aqua", name: "Aqua, blue mirror", hex: "#0aa7b8" },
+      { id: "coral", name: "Coral, clear", hex: "#ff6f5e" },
+      { id: "ink", name: "Ink, smoke mirror", hex: "#1a1d22" },
+      { id: "lime", name: "Lime, yellow mirror", hex: "#9bd12a" },
+    ],
+  },
+  shield: {
+    name: "Sport shield", group: "sun", made: "One wrapped lens, light nylon",
+    blurb: "One wide lens that wraps round the eyes, for cycling, running and the road. Arms and pads grip, even when you sweat.",
+    price: 2600, note: "Lenses with your power can be fitted. Ask us.",
+    hues: [
+      { id: "matte", name: "Matte black", hex: "#2b2f36" },
+      { id: "volt", name: "Volt, green mirror", hex: "#d4e82a" },
+      { id: "ice", name: "Ice, blue mirror", hex: "#eaf1f5" },
+      { id: "ember", name: "Ember, gold mirror", hex: "#c6341f" },
+    ],
+  },
+  contact: {
+    name: "Contact lenses", group: "contact", made: "Soft lenses, monthly",
+    blurb: "Soft monthly lenses in a sealed pack. Clear for every day, or with a colour for a change. We fit them after a trial.",
+    price: 1100, note: "Needs a contact lens prescription and a trial first. Book the contact lens trial.",
+    hues: [
+      { id: "clear", name: "Clear, 6 pairs", hex: "#dbeef4", price: 1900 },
+      { id: "hazel", name: "Hazel, 1 pair", hex: "#8a6a2e", price: 1100 },
+      { id: "honey", name: "Honey, 1 pair", hex: "#c58a2a", price: 1100 },
+      { id: "green", name: "Green, 1 pair", hex: "#3f9a5a", price: 1100 },
+      { id: "blue", name: "Blue, 1 pair", hex: "#4a86d0", price: 1100 },
+      { id: "grey", name: "Grey, 1 pair", hex: "#9aa4ae", price: 1100 },
+    ],
+  },
+};
+
+const sunFrame = (shape: ShapeId, color: ColorId, tint: "grey" | "brown" | "green"): Item => {
+  const base = SHAPES.find((x) => x.id === shape)!;
+  return {
+    id: `sun-${shape}`, group: "sun", name: `${base.name} sun`, made: `${base.made}, dark lenses`,
+    blurb: `${base.blurb} With dark lenses for the sun.`, price: base.price + 700, still: `sun-${shape}`,
+    frame: { shape, color, tint }, note: "Dark lenses with your power are added in the builder.",
+  };
+};
+
+const FRAME_FINISH: Record<ShapeId, ColorId> = {
+  round: "gold", square: "tortoise", aviator: "black", cat: "navy", rect: "black", rimless: "gold",
+  hexagon: "silver", browline: "tortoise", wayfarer: "black", butterfly: "tortoise", panto: "crystal", smart: "navy",
+};
+
+export const COLLECTION: Item[] = [
+  ...SHAPES.filter((s) => s.id !== "smart").map(
+    (s): Item => ({
+      id: s.id, group: "glasses", name: s.name, made: s.made, blurb: s.blurb, price: s.price, still: `shape-${s.id}`,
+      frame: { shape: s.id, color: FRAME_FINISH[s.id], tint: "clear" }, note: "Add lenses with your power in the builder.",
+    }),
+  ),
+  sunFrame("aviator", "gold", "green"),
+  sunFrame("wayfarer", "black", "grey"),
+  sunFrame("butterfly", "tortoise", "brown"),
+  sunFrame("round", "gold", "green"),
+  sunFrame("cat", "tortoise", "brown"),
+  ...(["shield"] as GearId[]).map((id): Item => ({ id, group: "sun", name: GEAR[id].name, made: GEAR[id].made, blurb: GEAR[id].blurb, price: GEAR[id].price, still: `gear-${id}`, gear: id, hues: GEAR[id].hues, note: GEAR[id].note })),
+  (() => {
+    const s = SHAPES.find((x) => x.id === "smart")!;
+    return {
+      id: "smart", group: "smart", name: s.name + " glasses", made: s.made, blurb: s.blurb, price: s.price, still: "shape-smart",
+      frame: { shape: "smart", color: "navy", tint: "clear" }, note: "Takes lenses with your power. Charges in a case. Sample hardware, not a real product.",
+    } as Item;
+  })(),
+  ...(["ski", "safety", "swim"] as GearId[]).map((id): Item => ({ id, group: "goggles", name: GEAR[id].name, made: GEAR[id].made, blurb: GEAR[id].blurb, price: GEAR[id].price, still: `gear-${id}`, gear: id, hues: GEAR[id].hues, note: GEAR[id].note })),
+  { id: "contact", group: "contact", name: GEAR.contact.name, made: GEAR.contact.made, blurb: GEAR.contact.blurb, price: GEAR.contact.price, still: "gear-contact", gear: "contact", hues: GEAR.contact.hues, note: GEAR.contact.note },
 ];

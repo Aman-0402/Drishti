@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Rotate3d } from "lucide-react";
-import { START, type Look } from "./home3d/build";
+import type { Look } from "./home3d/glasses";
+import { START } from "./home3d/start";
 import type { View } from "./home3d/view";
 import { photo } from "./shared";
 import type { Kind } from "./site";

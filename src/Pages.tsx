@@ -1,39 +1,13 @@
-import { Eye, Glasses, MapPin, Clock, Phone, ScanEye, Wrench } from "lucide-react";
+import { Eye, Glasses, MapPin, Clock, Phone, ScanEye, Snowflake, Wrench } from "lucide-react";
 import { href } from "./nav";
-import { rupees } from "./logic.js";
-import { photo } from "./shared";
-import { FAQ, PLACE, SHAPES } from "./site";
+import { FAQ, PLACE } from "./site";
 import { Stage } from "./Stage";
-
-export function Gallery() {
-  return (
-    <div className="page">
-      <div className="wrap">
-        <h1>Gallery</h1>
-        <p className="lead">Six shapes and the shop, drawn in 3D from the same models the builder uses. Open a shape to turn it and choose a finish.</p>
-        <ul className="cards gallery">
-          {SHAPES.map((s) => (
-            <li key={s.id}>
-              <img src={photo(`shape-${s.id}`)} alt={`${s.name} frame, ${s.made.toLowerCase()}`} width={900} height={700} loading="lazy" />
-              <h2>{s.name}</h2>
-              <p>{s.blurb}</p>
-              <div><b>from {rupees(s.price)}</b><a href={`${href("frames/")}?s=${s.id}`}>Open in the builder</a></div>
-            </li>
-          ))}
-        </ul>
-        <h2>The shop</h2>
-        <div className="shopbig">
-          <img src={photo("shop")} alt="The shop: a wall of frames, the test chair and chart, and the counter" width={1000} height={800} loading="lazy" />
-        </div>
-      </div>
-    </div>
-  );
-}
 
 const DOES = [
   { Icon: Eye, title: "Eye tests", text: "Thirty minutes for adults, and a picture game for children from three." },
-  { Icon: Glasses, title: "Frames", text: "Six shapes in six finishes, from a thin wire to bold acetate." },
-  { Icon: ScanEye, title: "Lenses", text: "Single vision, progressive, sun and screen lenses, cut for your frame." },
+  { Icon: Glasses, title: "Frames", text: "Eleven shapes in six finishes, from a thin wire to bold acetate, and smart glasses." },
+  { Icon: Snowflake, title: "Goggles", text: "Ski, safety and swim goggles, and sport sunglasses. With your power if you need it." },
+  { Icon: ScanEye, title: "Lenses", text: "Single vision, progressive, sun and screen lenses, and contact lenses after a trial." },
   { Icon: Wrench, title: "Fitting and repair", text: "Free adjustments and new nose pads for pairs bought here." },
 ];
 

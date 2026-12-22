@@ -1,5 +1,6 @@
 import { COLORS, SHAPES, type ColorId, type ShapeId } from "./site";
-import { START, type Look } from "./home3d/build";
+import type { Look } from "./home3d/glasses";
+import { START } from "./home3d/start";
 
 /** The still pictures, drawn from the 3D models (see home3d/stills.ts). */
 export const photo = (name: string) => `${import.meta.env.BASE_URL}photos/${name}.webp`;

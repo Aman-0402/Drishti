@@ -6,11 +6,12 @@ import { Home } from "./Home";
 import { Lenses } from "./Lenses";
 import { whatsappUrl } from "./logic.js";
 import { href, page } from "./nav";
-import { About, Gallery } from "./Pages";
+import { Collection } from "./Collection";
+import { About } from "./Pages";
 import { DEVELOPER, PLACE } from "./site";
 
 const hello = whatsappUrl(PLACE.phone, `Hello ${PLACE.name}, I have a question.`);
-const PAGES = { home: Home, frames: Frames, lenses: Lenses, eyetest: EyeTest, gallery: Gallery, about: About };
+const PAGES = { home: Home, frames: Frames, lenses: Lenses, eyetest: EyeTest, collection: Collection, about: About };
 
 export default function App() {
   const Page = PAGES[page];

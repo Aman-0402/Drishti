@@ -1,11 +1,11 @@
 // A pair of glasses built from curves: six shapes, six finishes, any lens tint. Units are centimetres.
 // The front faces +z and the temples reach back along -z.
 import * as THREE from "three";
-import type { ColorId, ShapeId, SizeId } from "../site";
+import type { ColorId, GearId, ShapeId, SizeId } from "../site";
 import { rng, type Kit } from "./kit";
 
 export type Tint = "clear" | "blue" | "grey" | "brown" | "green";
-export type Look = { shape: ShapeId; color: ColorId; size: SizeId; tint: Tint };
+export type Look = { shape: ShapeId; color: ColorId; size: SizeId; tint: Tint; gear?: GearId; hue?: string };
 
 type Pt = THREE.Vector2;
 const V = (x: number, y: number) => new THREE.Vector2(x, y);
@@ -22,6 +22,32 @@ function sup(n: number, a: number, b: number, count = 120): Pt[] {
   return pts;
 }
 
+/** A polygon with rounded corners, counter-clockwise, sampled evenly. */
+function poly(corners: [number, number][], round: number, count = 140): Pt[] {
+  const n = corners.length;
+  const shape = new THREE.Shape();
+  corners.forEach((c, i) => {
+    const a = corners[(i + n - 1) % n];
+    const b = corners[(i + 1) % n];
+    const toward = (to: [number, number]) => {
+      const d = Math.hypot(to[0] - c[0], to[1] - c[1]);
+      const k = Math.min(round, d / 2) / d;
+      return V(c[0] + (to[0] - c[0]) * k, c[1] + (to[1] - c[1]) * k);
+    };
+    const p = toward(a);
+    const q = toward(b);
+    if (i === 0) shape.moveTo(p.x, p.y);
+    else shape.lineTo(p.x, p.y);
+    shape.quadraticCurveTo(c[0], c[1], q.x, q.y);
+  });
+  shape.closePath();
+  return shape.getSpacedPoints(count).slice(0, count).map((p) => V(p.x, p.y));
+}
+const smooth = (a: number, b: number, x: number) => {
+  const k = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return k * k * (3 - 2 * k);
+};
+
 type Def = {
   /** The outline of the right lens: outer edge at +x, the nose at -x. */
   outline: () => Pt[];
@@ -31,6 +57,9 @@ type Def = {
   bridge: number;
   bridgeY: number;
   hingeY: number;
+  /** Acetate only: how deep the rim is, and a rim width that changes around the lens. */
+  depth?: number;
+  thick?: (p: Pt) => number;
 };
 
 const DEFS: Record<ShapeId, Def> = {
@@ -48,15 +77,41 @@ const DEFS: Record<ShapeId, Def> = {
     build: "metal", rim: 0.065, bridge: 1.7, bridgeY: 1.05, hingeY: 1.25,
   },
   cat: {
-    // Drawn through its corners: a low nose side, a flat bottom, and an outer tip swept up.
+    // Drawn through its corners: a round lower edge, and an outer tip swept up and out.
     outline: () => {
-      const through = [[-2.3, -0.9], [-0.8, -1.5], [0.9, -1.38], [2.2, -0.55], [2.88, 0.45], [3.06, 1.35], [3.1, 1.95], [1.4, 1.72], [-0.7, 1.42], [-2.4, 0.95], [-2.82, 0.1]];
+      const through = [[-2.55, -0.55], [-1.7, -1.32], [-0.2, -1.62], [1.5, -1.38], [2.65, -0.5], [3.25, 0.7], [3.55, 1.85], [2.4, 2.0], [0.6, 1.78], [-1.2, 1.4], [-2.35, 0.75]];
       const curve = new THREE.CatmullRomCurve3(through.map(([x, y]) => new THREE.Vector3(x, y, 0)), true, "centripetal");
       return curve.getSpacedPoints(120).slice(0, 120).map((p) => V(p.x, p.y));
     },
-    build: "acetate", rim: 0.37, bridge: 1.4, bridgeY: 0.55, hingeY: 1.2,
+    build: "acetate", rim: 0.34, bridge: 1.35, bridgeY: 0.45, hingeY: 1.45,
   },
   rect: { outline: () => sup(4.6, 2.95, 1.75), build: "acetate", rim: 0.3, bridge: 1.5, bridgeY: 0.55, hingeY: 0.8 },
+  hexagon: {
+    outline: () => poly([[-2.95, 0], [-1.55, -2.1], [1.55, -2.1], [2.95, 0], [1.55, 2.1], [-1.55, 2.1]], 0.5),
+    build: "metal", rim: 0.07, bridge: 1.4, bridgeY: 0.85, hingeY: 1.2,
+  },
+  browline: {
+    outline: () => sup(2.7, 2.9, 2.05).map((p) => V(p.x, p.y < 0 ? p.y * 0.92 : p.y)),
+    build: "acetate", rim: 0.4, bridge: 1.45, bridgeY: 0.95, hingeY: 1.35, depth: 0.42,
+    thick: (p) => 0.045 + 0.6 * smooth(-0.5, 1.1, p.y),
+  },
+  wayfarer: {
+    outline: () => poly([[-2.45, -1.05], [1.6, -1.6], [3.1, -0.9], [3.2, 1.45], [-2.6, 1.7]], 0.85),
+    build: "acetate", rim: 0.4, bridge: 1.3, bridgeY: 0.8, hingeY: 1.45,
+    thick: (p) => 0.26 + 0.44 * smooth(-0.6, 1.5, p.y),
+  },
+  butterfly: {
+    outline: () => sup(2.3, 3.2, 2.6).map((p) => V(p.x * (1 + 0.1 * (-p.y / 2.6)), p.y + 0.42 * smooth(0, 3.2, p.x))),
+    build: "acetate", rim: 0.3, bridge: 1.25, bridgeY: 0.8, hingeY: 1.65,
+  },
+  panto: {
+    outline: () => sup(2.2, 2.65, 2.3).map((p) => V(p.x * (1 + 0.05 * (-p.y / 2.3)), p.y > 0 ? p.y * 0.8 : p.y)),
+    build: "acetate", rim: 0.26, bridge: 1.35, bridgeY: 0.6, hingeY: 1.0, depth: 0.5,
+  },
+  smart: {
+    outline: () => sup(3.5, 2.95, 2.0),
+    build: "acetate", rim: 0.5, bridge: 1.4, bridgeY: 0.75, hingeY: 1.1,
+  },
   rimless: { outline: () => sup(2.4, 2.7, 2.1), build: "rimless", rim: 0.05, bridge: 1.5, bridgeY: 0.9, hingeY: 1.1 },
 };
 
@@ -154,11 +209,13 @@ export function makeMats(kit: Kit) {
   const sheen = kit.own(
     new THREE.MeshStandardMaterial({ color: "#ffffff", metalness: 1, roughness: 0.05, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false, envMapIntensity: 1.5 }),
   );
-  return { body, tip, dark, pad, lens, sheen };
+  const camera = kit.own(new THREE.MeshPhysicalMaterial({ color: "#0a0f1a", roughness: 0.05, metalness: 0.6, clearcoat: 1 }));
+  const led = kit.own(new THREE.MeshBasicMaterial({ color: "#3fe0d0" }));
+  return { body, tip, dark, pad, lens, sheen, camera, led };
 }
 
 export const TINTS: Record<Tint, { color: string; opacity: number; sheen: string; sheenOpacity: number }> = {
-  clear: { color: "#d6edf4", opacity: 0.1, sheen: "#ffffff", sheenOpacity: 0.2 },
+  clear: { color: "#e4f3f8", opacity: 0.07, sheen: "#cfe6ff", sheenOpacity: 0.1 },
   blue: { color: "#9db8ff", opacity: 0.18, sheen: "#86a8ff", sheenOpacity: 0.55 },
   grey: { color: "#14181d", opacity: 0.76, sheen: "#ffffff", sheenOpacity: 0.34 },
   brown: { color: "#3b2412", opacity: 0.72, sheen: "#ffffff", sheenOpacity: 0.34 },
@@ -193,8 +250,8 @@ export function makePair(look: Look, mats: Mats): Pair {
   };
   const bodies: THREE.Mesh[] = [];
   const tips: THREE.Mesh[] = [];
-  const mesh = (parent: THREE.Object3D, g: THREE.BufferGeometry, role: "body" | "tip" | "pad" | "dark" | "lens" | "sheen") => {
-    const mat = role === "body" ? mats.body[look.color] : role === "tip" ? mats.tip[look.color] : role === "pad" ? mats.pad : role === "dark" ? mats.dark : role === "lens" ? mats.lens : mats.sheen;
+  const mesh = (parent: THREE.Object3D, g: THREE.BufferGeometry, role: "body" | "tip" | "pad" | "dark" | "lens" | "sheen" | "lensdark" | "led") => {
+    const mat = role === "lensdark" ? mats.camera : role === "led" ? mats.led : role === "body" ? mats.body[look.color] : role === "tip" ? mats.tip[look.color] : role === "pad" ? mats.pad : role === "dark" ? mats.dark : role === "lens" ? mats.lens : mats.sheen;
     const m = new THREE.Mesh(geo(g), mat);
     m.castShadow = role !== "lens" && role !== "sheen" && role !== "pad";
     m.receiveShadow = role === "body" || role === "tip";
@@ -212,7 +269,7 @@ export function makePair(look: Look, mats: Mats): Pair {
   const cx = def.bridge / 2 - minX; // centre of the right lens
   const acetate = def.build === "acetate";
   const rimless = def.build === "rimless";
-  const thick = (p: Pt) => def.rim * (acetate ? 1 + (look.shape === "cat" ? 0.06 : 0.28) * Math.max(0, p.y / 2) : 1);
+  const thick = (p: Pt) => (def.thick ? def.thick(p) : def.rim * (acetate ? 1 + (look.shape === "cat" ? 0.06 : 0.28) * Math.max(0, p.y / 2) : 1));
 
   const group = new THREE.Group();
 
@@ -231,7 +288,7 @@ export function makePair(look: Look, mats: Mats): Pair {
       const inner = offset(outline, (p) => -thick(p));
       const shape = new THREE.Shape(outline);
       shape.holes.push(new THREE.Path(inner));
-      const depth = 0.6;
+      const depth = def.depth ?? 0.6;
       const rim = mesh(g, new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: 0.1, bevelSize: 0.08, bevelSegments: 3, curveSegments: 1 }), "body");
       rim.position.z = -depth / 2;
     } else if (!rimless) {
@@ -246,8 +303,24 @@ export function makePair(look: Look, mats: Mats): Pair {
   }
 
   const frontR = front(right);
+  if (look.shape === "smart") {
+    // A camera at the outer top corner, and a small light on the other side.
+    const outer = edgeX(right, 1.25, 1);
+    const eye = new THREE.Group();
+    mesh(eye, new THREE.CylinderGeometry(0.27, 0.27, 0.34, 24), "dark").rotation.x = Math.PI / 2;
+    const ring = mesh(eye, new THREE.TorusGeometry(0.2, 0.035, 8, 24), "pad");
+    ring.position.z = 0.18;
+    const glass = mesh(eye, new THREE.CircleGeometry(0.15, 20), "lensdark");
+    glass.position.z = 0.185;
+    eye.position.set(outer - 0.62, 1.1, 0.44);
+    frontR.add(eye);
+  }
   frontR.position.x = cx;
   const frontL = front(left);
+  if (look.shape === "smart") {
+    const led = mesh(frontL, new THREE.SphereGeometry(0.075, 12, 8), "led");
+    led.position.set(-edgeX(right, 1.25, 1) + 0.55, 1.12, 0.62);
+  }
   frontL.position.x = -cx;
   group.add(frontR, frontL);
 
@@ -298,7 +371,7 @@ export function makePair(look: Look, mats: Mats): Pair {
     );
     if (acetate) {
       const arm = mesh(pivot, new THREE.TubeGeometry(path, 80, 0.2, 8, false), "body");
-      arm.scale.set(0.72, 1.5, 1);
+      arm.scale.set(look.shape === "smart" ? 0.95 : 0.72, look.shape === "smart" ? 1.9 : 1.5, 1);
       const sleeve = new THREE.CatmullRomCurve3([0.78, 0.84, 0.9, 0.95, 1].map((u) => path.getPoint(u)));
       mesh(pivot, new THREE.TubeGeometry(sleeve, 24, 0.215, 8, false), "tip").scale.set(0.72, 1.5, 1);
       mesh(pivot, new THREE.BoxGeometry(0.34, 0.62, 1.1), "body").position.set(-0.02 * side, 0, 0.5);

@@ -9,7 +9,7 @@ export const NAV = [
   { label: "Build your pair", slug: "frames/", Icon: Glasses, hint: "Frames, lenses and the price" },
   { label: "Lenses", slug: "lenses/", Icon: ScanEye, hint: "Read your prescription" },
   { label: "Eye test", slug: "eye-test/", Icon: Eye, hint: "Book thirty minutes" },
-  { label: "Gallery", slug: "gallery/", Icon: Images, hint: "Every shape, and the shop" },
+  { label: "Collection", slug: "collection/", Icon: Images, hint: "Glasses, goggles, lenses and more" },
   { label: "About", slug: "about/", Icon: Store, hint: "The shop and how to find it" },
 ];
 const current = page === "home" ? "" : page === "eyetest" ? "eye-test/" : `${page}/`;

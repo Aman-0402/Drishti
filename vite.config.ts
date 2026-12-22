@@ -29,7 +29,7 @@ export default defineConfig(({ command }) => ({
         home: html("./index.html"),
         frames: html("./frames/index.html"),
         lenses: html("./lenses/index.html"),
-        gallery: html("./gallery/index.html"),
+        collection: html("./collection/index.html"),
         about: html("./about/index.html"),
         eyetest: html("./eye-test/index.html"),
       },
