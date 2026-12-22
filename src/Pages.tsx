@@ -1,6 +1,6 @@
 import { Eye, Glasses, MapPin, Clock, Phone, ScanEye, Snowflake, Wrench } from "lucide-react";
 import { href } from "./nav";
-import { FAQ, PLACE } from "./site";
+import { FAQ, PLACE, TEAM } from "./site";
 import { Stage } from "./Stage";
 
 const DOES = [
@@ -33,6 +33,17 @@ export function About() {
             <a className="btn main" href={href("eye-test/")}>Book an eye test</a>
           </div>
         </div>
+
+        <h2>Who you meet</h2>
+        <ul className="team">
+          {TEAM.map((p, i) => (
+            <li key={p.name}>
+              <span className="badge" data-i={i} aria-hidden>{p.name[0]}</span>
+              <div><h3>{p.name}</h3><p className="role">{p.role}</p><p>{p.text}</p></div>
+            </li>
+          ))}
+        </ul>
+        <p className="fine">Made-up people for a sample site. A real shop shows its own team here.</p>
 
         <h2>Questions</h2>
         <div className="faq">

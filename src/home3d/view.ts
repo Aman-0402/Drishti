@@ -6,7 +6,19 @@ import { buildModel, START, type Look, type Model } from "./build";
 import { fontReady } from "./kit";
 import { makeStudio } from "./studio";
 
-export type View = { show: (kind: Kind) => void; set: (look: Look) => void; dispose: () => void };
+export type View = {
+  show: (kind: Kind) => void;
+  set: (look: Look) => void;
+  /** Give the model a push to the left (-1) or the right (1). */
+  nudge: (dir: number) => void;
+  /** Turn by itself, or stop. */
+  auto: (on: boolean) => void;
+  /** Come closer (above 1) or go back (below 1), within limits. */
+  zoom: (factor: number) => void;
+  /** Face front again at the usual distance. */
+  reset: () => void;
+  dispose: () => void;
+};
 
 const clamp = THREE.MathUtils.clamp;
 
@@ -39,13 +51,16 @@ export function startView(
   let down: { x: number; y: number; turn: number; t: number; at: number } | null = null;
   let gone = false;
   let seconds = 0;
+  let autoTurn = false;
+  let homing = false;
+  let zoomed = 1;
   const goal = { distance: 12, target: new THREE.Vector3() };
   const at = { distance: 0, target: new THREE.Vector3(), azimuth: 0.62, elevation: 0.3 };
   const ray = new THREE.Raycaster();
 
   function frame() {
     if (!model) return;
-    goal.distance = studio.fit(model.radius);
+    goal.distance = studio.fit(model.radius) * zoomed;
     goal.target.copy(model.target);
     if (!at.distance || still) {
       at.distance = goal.distance;
@@ -79,6 +94,17 @@ export function startView(
     last = time;
     let moving = false;
 
+    if (autoTurn && !still && !down) {
+      turn += 0.006 * step;
+      moving = true;
+    }
+    if (homing && !down) {
+      const home = Math.round(turn / (Math.PI * 2)) * Math.PI * 2;
+      turn += (home - turn) * (1 - 0.88 ** step);
+      spin = 0;
+      if (Math.abs(home - turn) < 0.002) { turn = home; homing = false; }
+      moving = true;
+    }
     if (!down && Math.abs(spin) > 0.0005) {
       turn += spin * step;
       spin *= 0.93 ** step;
@@ -140,6 +166,7 @@ export function startView(
   const press = (e: PointerEvent) => {
     down = { x: e.clientX, y: e.clientY, turn, t: turn, at: performance.now() };
     spin = 0;
+    homing = false;
     el.setPointerCapture(e.pointerId);
     wake();
   };
@@ -198,6 +225,26 @@ export function startView(
     },
     set(next) {
       want = next;
+      wake();
+    },
+    nudge(dir) {
+      homing = false;
+      spin += dir * 0.12;
+      wake();
+    },
+    auto(on) {
+      autoTurn = on;
+      wake();
+    },
+    zoom(factor) {
+      zoomed = clamp(zoomed * factor, 0.55, 1.5);
+      wake();
+    },
+    reset() {
+      autoTurn = false;
+      zoomed = 1;
+      homing = true;
+      spin = 0;
       wake();
     },
     dispose() {

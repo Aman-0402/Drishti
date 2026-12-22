@@ -3,10 +3,10 @@ import { ArrowRight, CalendarCheck, Glasses, MapPin } from "lucide-react";
 import { START } from "./home3d/start";
 import { href } from "./nav";
 import { photo, shapeOf } from "./shared";
-import { COLLECTION, COLORS, GROUPS, PLACE, PROMISES, STEPS, type ColorId, type FaceId, type GroupId } from "./site";
+import { AGES, COLLECTION, COLORS, GROUPS, PLACE, PROMISES, STEPS, type ColorId, type FaceId, type GroupId } from "./site";
 import { rupees } from "./logic.js";
 import { Stage } from "./Stage";
-import { FaceFinder, FocusDemo } from "./Widgets";
+import { BreakTimer, FaceFinder, FocusDemo } from "./Widgets";
 
 /** The picture that stands for each kind of thing. */
 const TILE: Record<GroupId, string> = { glasses: "shape-hexagon", sun: "sun-aviator", smart: "shape-smart", goggles: "gear-ski", contact: "gear-contact" };
@@ -101,6 +101,27 @@ export function Home() {
             <a className="textlink" href={href("lenses/")}>Read a prescription<ArrowRight size={18} aria-hidden /></a>
           </div>
           <FocusDemo />
+        </div>
+      </section>
+
+      <section className="section tint">
+        <div className="wrap split">
+          <div>
+            <h2>Give your eyes a rest</h2>
+            <p className="lead">Screens make us blink less, and eyes get tired. Every twenty minutes, look at something about six metres away for twenty seconds. Try one now.</p>
+          </div>
+          <BreakTimer />
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="wrap">
+          <h2>How often to have your eyes tested</h2>
+          <p className="lead">A guide by age. Your optometrist may ask you back sooner.</p>
+          <ul className="ages">
+            {AGES.map((a) => <li key={a.who}><small>{a.range}</small><h3>{a.who}</h3><p>{a.text}</p></li>)}
+          </ul>
+          <p className="fine">General guidance for a sample site, not medical advice.</p>
         </div>
       </section>
 

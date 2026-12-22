@@ -28,6 +28,8 @@ export default function App() {
             <Wordmark />
             <p>{PLACE.tagline}</p>
             <p>{PLACE.hours}.</p>
+            <p>{PLACE.address}</p>
+            <p><a href={`tel:+91${PLACE.phone}`}>+91 {PLACE.phone}</a></p>
           </div>
           <nav aria-label="Footer pages">
             {NAV.map(({ label, slug }) => <a key={label} href={href(slug)}>{label}</a>)}

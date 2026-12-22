@@ -273,3 +273,17 @@ export const COLLECTION: Item[] = [
   ...(["ski", "safety", "swim"] as GearId[]).map((id): Item => ({ id, group: "goggles", name: GEAR[id].name, made: GEAR[id].made, blurb: GEAR[id].blurb, price: GEAR[id].price, still: `gear-${id}`, gear: id, hues: GEAR[id].hues, note: GEAR[id].note })),
   { id: "contact", group: "contact", name: GEAR.contact.name, made: GEAR.contact.made, blurb: GEAR.contact.blurb, price: GEAR.contact.price, still: "gear-contact", gear: "contact", hues: GEAR.contact.hues, note: GEAR.contact.note },
 ];
+
+/** When to have the eyes tested, by age. General guidance for a sample site: a real shop's optometrist should check it. */
+export const AGES = [
+  { who: "Children", range: "3 to 12", text: "A first test by age three or four, then every year. Squinting at the board or sitting very close to the screen are the usual signs." },
+  { who: "Young adults", range: "13 to 39", text: "Every two years, or sooner after headaches or a long day on screens. Contact lens wearers need a check every year." },
+  { who: "From forty", range: "40 to 59", text: "Every two years. Close print starts to blur around now, and a reading or progressive lens is the usual answer." },
+  { who: "From sixty", range: "60 and over", text: "Every year. Ask for a check of the back of the eye as well, because some changes give no warning." },
+];
+
+/** The two sample people at the shop. They are made up and shown as drawn badges, not photos. */
+export const TEAM = [
+  { name: "Aarav", role: "Optometrist", text: "Runs the eye tests and reads the prescription with you. Likes to explain what the numbers mean." },
+  { name: "Meher", role: "Dispensing optician", text: "Helps you choose the frame and lenses, takes the measurements and does the fitting and repairs." },
+];

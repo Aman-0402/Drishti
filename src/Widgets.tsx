@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Check, Eye, EyeOff } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Check, Eye, EyeOff, Timer } from "lucide-react";
 import { blurFor } from "./logic.js";
 import { FACES, SHAPES, type FaceId, type ShapeId } from "./site";
 import { href } from "./nav";
@@ -92,4 +92,43 @@ export function FocusDemo({ initial = -2 }: { initial?: number }) {
 
 export function Tick({ children }: { children: React.ReactNode }) {
   return <li><Check size={18} aria-hidden /><span>{children}</span></li>;
+}
+
+const BREAK = 20;
+
+/** The 20-20-20 rest: every 20 minutes of screen, look at something 20 feet (about 6 metres) away for 20 seconds. */
+export function BreakTimer() {
+  const [left, setLeft] = useState<number | null>(null);
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    if (left === null) return;
+    if (left <= 0) {
+      setLeft(null);
+      setDone(true);
+      return;
+    }
+    const id = setTimeout(() => setLeft(left - 1), 1000);
+    return () => clearTimeout(id);
+  }, [left]);
+  const running = left !== null;
+  const share = running ? (BREAK - left) / BREAK : done ? 1 : 0;
+  return (
+    <div className="rest">
+      <div className="rest-ring" aria-hidden>
+        <svg viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="52" className="rest-track" />
+          <circle cx="60" cy="60" r="52" className="rest-bar" pathLength="1" style={{ strokeDashoffset: 1 - share }} />
+        </svg>
+        <b>{running ? left : done ? "Done" : BREAK}</b>
+      </div>
+      <div className="rest-copy">
+        <p className="rest-line" aria-live="polite">
+          {running ? "Look at something far away. Let your eyes go soft, and blink slowly." : done ? "Well done. Your eyes had a rest. Do it again in twenty minutes." : "Twenty seconds, looking out of a window or down the street."}
+        </p>
+        <button type="button" className="btn main" disabled={running} onClick={() => { setDone(false); setLeft(BREAK); }}>
+          <Timer size={18} aria-hidden />{running ? "Resting your eyes" : done ? "Rest again" : "Start a 20 second rest"}
+        </button>
+      </div>
+    </div>
+  );
 }

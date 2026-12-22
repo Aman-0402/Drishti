@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Rotate3d } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pause, Play, Rotate3d, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
 import type { Look } from "./home3d/glasses";
 import { START } from "./home3d/start";
 import type { View } from "./home3d/view";
@@ -18,6 +18,7 @@ export function Stage({
 }: { kind: Kind; look?: Look; still: string; label: string; sway?: boolean; hint?: string; wideShape?: boolean; live?: boolean }) {
   const [live, setLive] = useState(() => can3D() && (wide() || forceLive));
   const [ready, setReady] = useState(false);
+  const [auto, setAuto] = useState(false);
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<View | null>(null);
   const latest = useRef({ kind, look });
@@ -50,8 +51,18 @@ export function Stage({
       view.current?.dispose();
       view.current = null;
       setReady(false);
+      setAuto(false);
     };
   }, [live, sway]);
+
+  const toggleAuto = () => {
+    view.current?.auto(!auto);
+    setAuto(!auto);
+  };
+  const reset = () => {
+    view.current?.reset();
+    setAuto(false);
+  };
 
   return (
     <div className="stagecard">
@@ -59,6 +70,16 @@ export function Stage({
         {!ready && <img src={photo(still)} alt={`Picture: ${label}`} width={1000} height={800} fetchPriority="high" />}
         <div ref={host} className="stage-canvas" data-ready={ready || undefined} role={ready ? "img" : undefined} aria-label={ready ? `${label}. Drag to turn.` : undefined} />
         {ready && <p className="stage-hint" aria-hidden><Rotate3d size={14} />{hint ?? "Drag to turn"}</p>}
+        {ready && (
+          <div className="stage-tools" role="group" aria-label="Move the model">
+            <button type="button" onClick={() => view.current?.nudge(-1)} aria-label="Turn left"><ChevronLeft size={20} aria-hidden /></button>
+            <button type="button" onClick={() => view.current?.nudge(1)} aria-label="Turn right"><ChevronRight size={20} aria-hidden /></button>
+            <button type="button" onClick={toggleAuto} aria-pressed={auto} aria-label={auto ? "Stop turning" : "Turn by itself"}>{auto ? <Pause size={18} aria-hidden /> : <Play size={18} aria-hidden />}</button>
+            <button type="button" onClick={() => view.current?.zoom(1 / 1.2)} aria-label="Come closer"><ZoomIn size={18} aria-hidden /></button>
+            <button type="button" onClick={() => view.current?.zoom(1.2)} aria-label="Go back"><ZoomOut size={18} aria-hidden /></button>
+            <button type="button" onClick={reset} aria-label="Reset the view"><RotateCcw size={18} aria-hidden /></button>
+          </div>
+        )}
         {can3D() && !live && (
           <button type="button" className="stage-turn" onClick={() => setLive(true)}><Rotate3d size={16} aria-hidden />Turn it in 3D</button>
         )}

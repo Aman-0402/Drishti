@@ -37,6 +37,7 @@ Each page is its own HTML file (`data-page` picks what to show). After changing 
 
 ## Progress
 
+- 2026-12-23: upgrade. The 3D stage now has a toolbar (turn left and right, turn by itself, closer, back, reset; the first two are hidden under 384px, where dragging does it) and a softer studio backdrop (`view.ts` exposes `nudge`, `auto`, `zoom`, `reset`). Home gained a 20 second eye rest timer (`BreakTimer`) and a how-often-to-test guide by age (`AGES`); About gained two made-up team badges (`TEAM`, drawn, no photos). Bigger base type (1.125rem), a taller facts band and a footer with address and phone. The eye-chart loading page (`Intro.tsx`) is unchanged on purpose.
 - 2026-12-22: `recover.ts` (a build plugin) adds `recover.js` to every page: if a script or stylesheet of the site 404s after a deploy (old cached HTML), the page reloads once by itself instead of staying blank.
 - 2026-12-22: first version: opening film, home, builder with live price, prescription reader, eye test booking, gallery, about.
 - 2026-12-22: collection page (22 pieces), six new frame shapes (hexagon, browline, wayfarer, butterfly, panto, smart), sport shield sunglasses, ski, safety and swim goggles, contact lenses; the opening film is replaced by an eye-chart loading page; three.js no longer loads with the page (main script 523 KB to 292 KB).
