@@ -4,6 +4,8 @@ A sample website for a small opticians' shop in Vadodara. The shop, its prices a
 
 **Live:** https://aman-0402.github.io/Drishti/
 
+**Want a site like this?** Pick the features and send them on WhatsApp: https://aman-0402.github.io/freelancer/work/drishti/start/
+
 - **Home:** a pair of glasses in 3D that you can turn, fold and recolour, and a headline that comes into focus after a loading page drawn as an eye chart
 - **Build your pair:** fourteen frame shapes (bold round, soft oval, hexagon, browline, wayfarer, butterfly, panto and smart glasses among them) in nine finishes, three of them see-through candy colours, any size, lenses by type, thinness and coating, a live price and the day it is ready, sent on WhatsApp
 - **Lenses:** type your prescription and read what it means, which lens index suits it and how thick each lens would be
