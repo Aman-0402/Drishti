@@ -11,6 +11,7 @@ Sample opticians' website, one of the portfolio demos. React, TypeScript, Vite 8
 - This repository is public: no lead data, no secrets.
 - Respect `prefers-reduced-motion`. Keep the page free of sideways scroll from 320px to 2560px.
 - Content width is 1450px (`.wrap` in `src/index.css`). Phones matter most: check every change at 390px.
+- The footer ends with the domain line: "On a real site you buy your own domain, in your own name and with your own ID, for the years you choose. The domain, its renewals and any legal matter about it are yours, not ours." (same meaning as `DOMAIN_NOTE` in the freelancer repo's `src/content/packages.ts`; owner's words, 2026-12-31). Keep it in the footer of every page and in any new demo built from this one.
 
 ## Commands
 

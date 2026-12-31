@@ -124,6 +124,8 @@ button.swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4
 footer { background: var(--ink); color: #c4d3de; padding-block: 3.75rem; }
 footer p { margin-bottom: 0.3rem; }
 footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2rem; }
+footer .wrap.foot-domain { display: block; margin-top: 1.5rem; }
+footer .wrap.foot-domain > p { max-width: 42rem; margin: 0; justify-self: start; }
 footer .brand { color: #fff; margin-bottom: 0.4rem; }
 footer .brand svg { color: #6fd0d8; }
 footer a { color: #8fdde3; }
